@@ -1,0 +1,136 @@
+name: Smoke Tests
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Runs on every push (all branches) and on every pull-request targeting main.
+# Executes only [Smoke]-tagged tests so the gate completes in a few minutes.
+#
+# Jobs run in PARALLEL:
+#   api-smoke  – API smoke tests (no browser, fast)
+#   ui-smoke   – UI smoke tests  (Playwright Chromium, headless)
+#
+# Secrets required (Settings → Secrets → Actions):
+#   EXISTING_USER_EMAIL    – email of a pre-existing account for login tests
+#   EXISTING_USER_PASSWORD – password of the pre-existing account
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+env:
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  BUILD_CONFIGURATION: Release
+
+jobs:
+  # ── API Smoke Tests ──────────────────────────────────────────────────────────
+  api-smoke:
+    name: API Smoke Tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore -c ${{ env.BUILD_CONFIGURATION }}
+
+      - name: Run API Smoke Tests
+        run: |
+          dotnet test AutomationExercise.API.Tests \
+            --no-build \
+            -c ${{ env.BUILD_CONFIGURATION }} \
+            --filter "Category=Smoke" \
+            --settings AutomationExercise.API.Tests/nunit.runsettings \
+            --logger "trx;LogFileName=api-smoke-results.trx" \
+            --results-directory TestResults/API
+        env:
+          # Map GitHub secrets to .NET config sections (__ = section separator)
+          Credentials__ExistingUserEmail:    ${{ secrets.EXISTING_USER_EMAIL }}
+          Credentials__ExistingUserPassword: ${{ secrets.EXISTING_USER_PASSWORD }}
+
+      - name: Upload API test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-smoke-results
+          path: TestResults/API/
+          retention-days: 7
+
+  # ── UI Smoke Tests ───────────────────────────────────────────────────────────
+  ui-smoke:
+    name: UI Smoke Tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore -c ${{ env.BUILD_CONFIGURATION }}
+
+      - name: Install Playwright Chromium (with OS dependencies)
+        run: |
+          pwsh AutomationExercise.UI.Tests/bin/${{ env.BUILD_CONFIGURATION }}/net9.0/playwright.ps1 \
+            install --with-deps chromium
+
+      - name: Run UI Smoke Tests
+        run: |
+          dotnet test AutomationExercise.UI.Tests \
+            --no-build \
+            -c ${{ env.BUILD_CONFIGURATION }} \
+            --filter "Category=Smoke" \
+            --settings AutomationExercise.UI.Tests/nunit.runsettings \
+            --logger "trx;LogFileName=ui-smoke-results.trx" \
+            --results-directory TestResults/UI
+        env:
+          Browser__Headless:                 true
+          Credentials__ExistingUserEmail:    ${{ secrets.EXISTING_USER_EMAIL }}
+          Credentials__ExistingUserPassword: ${{ secrets.EXISTING_USER_PASSWORD }}
+          Test__ScreenshotOnFailure:         true
+          Test__ScreenshotDirectory:         TestResults/Screenshots
+
+      - name: Upload UI test results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-smoke-results
+          path: |
+            TestResults/UI/
+            TestResults/Screenshots/
+          retention-days: 7

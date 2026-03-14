@@ -1,0 +1,29 @@
+<Project>
+
+  <!--
+    Directory.Build.props
+    Applied automatically to ALL projects in this solution by MSBuild.
+    Change a setting here once – it propagates everywhere.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Treat all warnings as errors to enforce code quality -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- Suppress warnings that are noisy in test projects -->
+    <!-- CS1591 = missing XML doc comment (not required in test code) -->
+    <NoWarn>CS1591</NoWarn>
+
+    <!-- Deterministic builds for reproducibility in CI -->
+    <Deterministic>true</Deterministic>
+
+    <!-- Root namespace -->
+    <RootNamespace>AutomationExercise</RootNamespace>
+  </PropertyGroup>
+
+</Project>

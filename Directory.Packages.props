@@ -1,0 +1,58 @@
+<Project>
+
+  <!--
+    Directory.Packages.props – Central Package Management (CPM)
+    Versions are defined ONCE here. Individual .csproj files reference
+    packages WITHOUT a Version attribute – MSBuild resolves it from here.
+
+    Security review date: 2025-01-01
+    Next review due:      2025-07-01
+    All versions verified against NuGet advisories on review date.
+  -->
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup Label="Test Framework">
+    <!-- NUnit 3 – stable LTS release; do NOT upgrade to NUnit 4 (breaking API changes) -->
+    <PackageVersion Include="NUnit"                          Version="3.14.0" />
+    <PackageVersion Include="NUnit3TestAdapter"              Version="4.6.0"  />
+    <!-- NUnit.Analyzers 3.x is required for NUnit 3 compatibility -->
+    <PackageVersion Include="NUnit.Analyzers"               Version="3.6.1"  />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk"         Version="17.12.0" />
+    <PackageVersion Include="coverlet.collector"             Version="6.0.2"  />
+  </ItemGroup>
+
+  <ItemGroup Label="Browser Automation">
+    <!-- Playwright – pin minor version; patch updates are safe -->
+    <PackageVersion Include="Microsoft.Playwright"           Version="1.44.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Assertions &amp; Test Data">
+    <PackageVersion Include="FluentAssertions"               Version="6.12.0" />
+    <!-- Bogus – fake data generation; no known CVEs -->
+    <PackageVersion Include="Bogus"                         Version="35.5.1"  />
+  </ItemGroup>
+
+  <ItemGroup Label="Resilience">
+    <!-- Polly v8 – retry / timeout policies -->
+    <PackageVersion Include="Polly"                         Version="8.4.0"  />
+    <PackageVersion Include="Polly.Extensions"              Version="8.4.0"  />
+  </ItemGroup>
+
+  <ItemGroup Label="Configuration">
+    <PackageVersion Include="Microsoft.Extensions.Configuration"              Version="8.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json"         Version="8.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder"       Version="8.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Options"                    Version="8.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="8.0.0" />
+  </ItemGroup>
+
+  <!--
+    System.Text.Json is intentionally omitted from CPM.
+    It is built into the .NET 9 runtime. Version 8.0.4 has a known high
+    severity vulnerability (GHSA-8g4q-xg66-9fp4) and must not be pinned.
+  -->
+
+</Project>

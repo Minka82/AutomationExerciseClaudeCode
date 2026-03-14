@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  nunit.runsettings – AutomationExercise.UI.Tests
+  ===================================================
+  UI tests run with 2 parallel workers (one IBrowserContext per test).
+  Running more than 2 workers against the live automationexercise.com
+  risks rate-limiting and flakiness from concurrent sessions.
+
+  Timeout: 60 000 ms per test (individual test cap; BaseTest applies
+           Playwright-level timeouts via Context.SetDefaultTimeout()).
+
+  Retry: 1 – tests are retried once on failure against a live site.
+         This does NOT hide bugs; a test that fails twice is reported as failed.
+
+  To run smoke tests only:
+    dotnet test AutomationExercise.UI.Tests --filter "Category=Smoke" --settings nunit.runsettings
+
+  To run full regression:
+    dotnet test AutomationExercise.UI.Tests --settings nunit.runsettings
+
+  To run headed (for local debugging) set Browser.Headless=false in appsettings.local.json.
+-->
+<RunSettings>
+
+  <NUnit>
+    <!-- 2 workers: each test gets its own IBrowserContext (incognito) -->
+    <NumberOfTestWorkers>2</NumberOfTestWorkers>
+
+    <!-- Fixed seed for reproducible random test ordering in CI -->
+    <RandomSeed>42</RandomSeed>
+
+    <!-- Per-test timeout in milliseconds.
+         Set to 0 to disable (not recommended against a live site). -->
+    <DefaultTimeout>60000</DefaultTimeout>
+
+    <!-- Retry each failed test once before reporting it as failed.
+         Handles transient network issues against automationexercise.com. -->
+    <RetryCount>1</RetryCount>
+
+    <!-- Write NUnit results XML to this directory -->
+    <WorkDirectory>TestResults</WorkDirectory>
+  </NUnit>
+
+  <RunConfiguration>
+    <!-- Mirror NumberOfTestWorkers for MSBuild / dotnet test integration -->
+    <MaxCpuCount>2</MaxCpuCount>
+    <ResultsDirectory>TestResults</ResultsDirectory>
+    <TargetFramework>net9.0</TargetFramework>
+    <TreatNoTestsAsError>true</TreatNoTestsAsError>
+  </RunConfiguration>
+
+  <!-- BASE_URL can be overridden per environment without code changes.
+       The value here is a fallback; appsettings.json takes precedence.
+       Example for staging: set environment variable BASE_URL=https://staging.example.com -->
+  <TestRunParameters>
+    <Parameter name="BASE_URL" value="https://automationexercise.com" />
+  </TestRunParameters>
+
+</RunSettings>

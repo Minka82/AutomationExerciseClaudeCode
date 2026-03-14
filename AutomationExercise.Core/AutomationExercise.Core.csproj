@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    AutomationExercise.Core
+    Shared infrastructure: helpers, models, config, constants, attributes.
+    TargetFramework / Nullable / LangVersion / ImplicitUsings come from Directory.Build.props.
+    Package versions come from Directory.Packages.props (CPM).
+  -->
+
+  <!-- Copy config files to output so tests can read them at runtime -->
+  <ItemGroup Label="Configuration Files">
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="appsettings.local.json" Condition="Exists('appsettings.local.json')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup Label="Test Framework">
+    <!-- NUnit needed here because BaseTest and BaseApiTest use NUnit attributes -->
+    <PackageReference Include="NUnit" />
+  </ItemGroup>
+
+  <ItemGroup Label="Browser Automation">
+    <PackageReference Include="Microsoft.Playwright" />
+  </ItemGroup>
+
+  <ItemGroup Label="Assertions and Test Data">
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Bogus" />
+  </ItemGroup>
+
+  <ItemGroup Label="Resilience">
+    <PackageReference Include="Polly" />
+    <PackageReference Include="Polly.Extensions" />
+  </ItemGroup>
+
+  <ItemGroup Label="Configuration">
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+  </ItemGroup>
+
+  <!--
+    System.Text.Json is intentionally NOT listed here.
+    It ships built-in with .NET 9 runtime (no separate NuGet reference needed).
+    Version 8.0.4 has CVE GHSA-8g4q-xg66-9fp4 (high severity) – avoid explicit pin.
+  -->
+
+</Project>

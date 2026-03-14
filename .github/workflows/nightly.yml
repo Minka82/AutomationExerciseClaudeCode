@@ -1,0 +1,174 @@
+name: Nightly Full Suite
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Runs every night at 00:30 UTC and on manual dispatch.
+# Executes the FULL test suite (no category filter) – including any tests
+# that are not tagged [Smoke] or [Regression].
+#
+# Produces a detailed report and always uploads artifacts even on failure
+# so test failures can be diagnosed without re-running the suite.
+#
+# Job order:
+#   1. api-full   – all API tests
+#   2. ui-full    – all UI tests (depends on api-full)
+#   3. report     – summary step that never blocks the notification email
+#
+# Secrets required:
+#   EXISTING_USER_EMAIL    – email of a pre-existing account for login tests
+#   EXISTING_USER_PASSWORD – password of the pre-existing account
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 00:30 UTC every day
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Reason for manual nightly run"
+        required: false
+        default: "Manual nightly run"
+
+env:
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  BUILD_CONFIGURATION: Release
+
+jobs:
+  # ── Full API Test Suite ──────────────────────────────────────────────────────
+  api-full:
+    name: Full API Test Suite
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore -c ${{ env.BUILD_CONFIGURATION }}
+
+      - name: Run full API test suite
+        run: |
+          dotnet test AutomationExercise.API.Tests \
+            --no-build \
+            -c ${{ env.BUILD_CONFIGURATION }} \
+            --settings AutomationExercise.API.Tests/nunit.runsettings \
+            --logger "trx;LogFileName=api-nightly-results.trx" \
+            --logger "console;verbosity=detailed" \
+            --results-directory TestResults/API
+        env:
+          Credentials__ExistingUserEmail:    ${{ secrets.EXISTING_USER_EMAIL }}
+          Credentials__ExistingUserPassword: ${{ secrets.EXISTING_USER_PASSWORD }}
+
+      - name: Upload API test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-api-results-${{ github.run_number }}
+          path: TestResults/API/
+          retention-days: 30
+
+  # ── Full UI Test Suite ───────────────────────────────────────────────────────
+  ui-full:
+    name: Full UI Test Suite
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    needs: api-full
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore -c ${{ env.BUILD_CONFIGURATION }}
+
+      - name: Install Playwright Chromium (with OS dependencies)
+        run: |
+          pwsh AutomationExercise.UI.Tests/bin/${{ env.BUILD_CONFIGURATION }}/net9.0/playwright.ps1 \
+            install --with-deps chromium
+
+      - name: Run full UI test suite
+        run: |
+          dotnet test AutomationExercise.UI.Tests \
+            --no-build \
+            -c ${{ env.BUILD_CONFIGURATION }} \
+            --settings AutomationExercise.UI.Tests/nunit.runsettings \
+            --logger "trx;LogFileName=ui-nightly-results.trx" \
+            --logger "console;verbosity=detailed" \
+            --results-directory TestResults/UI
+        env:
+          Browser__Headless:                 true
+          Credentials__ExistingUserEmail:    ${{ secrets.EXISTING_USER_EMAIL }}
+          Credentials__ExistingUserPassword: ${{ secrets.EXISTING_USER_PASSWORD }}
+          Test__ScreenshotOnFailure:         true
+          Test__ScreenshotDirectory:         TestResults/Screenshots
+
+      - name: Upload UI test results and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-ui-results-${{ github.run_number }}
+          path: |
+            TestResults/UI/
+            TestResults/Screenshots/
+          retention-days: 30
+
+  # ── Nightly Summary ──────────────────────────────────────────────────────────
+  report:
+    name: Nightly Summary
+    runs-on: ubuntu-22.04
+    # Always run so failures in test jobs do not suppress the summary step.
+    needs: [api-full, ui-full]
+    if: always()
+
+    steps:
+      - name: Print run summary
+        run: |
+          echo "## Nightly Test Run – ${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Suite | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| API Full Suite | ${{ needs.api-full.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| UI Full Suite  | ${{ needs.ui-full.result  }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Artifacts retained for 30 days. See the Artifacts section of this run." \
+            >> $GITHUB_STEP_SUMMARY
+
+      - name: Fail if any suite failed
+        if: |
+          needs.api-full.result == 'failure' ||
+          needs.ui-full.result  == 'failure'
+        run: |
+          echo "One or more test suites failed. Check the artifacts for TRX reports and screenshots."
+          exit 1

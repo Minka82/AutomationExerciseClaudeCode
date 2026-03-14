@@ -1,0 +1,145 @@
+name: Regression Tests
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Runs on every push to main (i.e. after a PR is merged) and on
+# manual dispatch. Executes ALL [Regression]-tagged tests.
+#
+# Job order:
+#   1. api-regression  – all API tests (no browser, faster gate)
+#   2. ui-regression   – all UI tests  (depends on api-regression)
+#
+# Keeping them sequential avoids hammering the live site with parallel HTTP
+# connections and makes the failure source unambiguous.
+#
+# Secrets required:
+#   EXISTING_USER_EMAIL    – email of a pre-existing account for login tests
+#   EXISTING_USER_PASSWORD – password of the pre-existing account
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Reason for manual trigger"
+        required: false
+        default: "Manual regression run"
+
+env:
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  BUILD_CONFIGURATION: Release
+
+jobs:
+  # ── API Regression Tests ─────────────────────────────────────────────────────
+  api-regression:
+    name: API Regression Tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore -c ${{ env.BUILD_CONFIGURATION }}
+
+      - name: Run API Regression Tests
+        run: |
+          dotnet test AutomationExercise.API.Tests \
+            --no-build \
+            -c ${{ env.BUILD_CONFIGURATION }} \
+            --filter "Category=Regression" \
+            --settings AutomationExercise.API.Tests/nunit.runsettings \
+            --logger "trx;LogFileName=api-regression-results.trx" \
+            --logger "console;verbosity=normal" \
+            --results-directory TestResults/API
+        env:
+          Credentials__ExistingUserEmail:    ${{ secrets.EXISTING_USER_EMAIL }}
+          Credentials__ExistingUserPassword: ${{ secrets.EXISTING_USER_PASSWORD }}
+
+      - name: Upload API regression results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-regression-results
+          path: TestResults/API/
+          retention-days: 14
+
+  # ── UI Regression Tests ──────────────────────────────────────────────────────
+  ui-regression:
+    name: UI Regression Tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    needs: api-regression   # run after API to avoid parallel load on the live site
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore -c ${{ env.BUILD_CONFIGURATION }}
+
+      - name: Install Playwright Chromium (with OS dependencies)
+        run: |
+          pwsh AutomationExercise.UI.Tests/bin/${{ env.BUILD_CONFIGURATION }}/net9.0/playwright.ps1 \
+            install --with-deps chromium
+
+      - name: Run UI Regression Tests
+        run: |
+          dotnet test AutomationExercise.UI.Tests \
+            --no-build \
+            -c ${{ env.BUILD_CONFIGURATION }} \
+            --filter "Category=Regression" \
+            --settings AutomationExercise.UI.Tests/nunit.runsettings \
+            --logger "trx;LogFileName=ui-regression-results.trx" \
+            --logger "console;verbosity=normal" \
+            --results-directory TestResults/UI
+        env:
+          Browser__Headless:                 true
+          Credentials__ExistingUserEmail:    ${{ secrets.EXISTING_USER_EMAIL }}
+          Credentials__ExistingUserPassword: ${{ secrets.EXISTING_USER_PASSWORD }}
+          Test__ScreenshotOnFailure:         true
+          Test__ScreenshotDirectory:         TestResults/Screenshots
+
+      - name: Upload UI regression results and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-regression-results
+          path: |
+            TestResults/UI/
+            TestResults/Screenshots/
+          retention-days: 14

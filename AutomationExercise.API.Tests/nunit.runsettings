@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  nunit.runsettings – AutomationExercise.API.Tests
+  ===================================================
+  API tests are stateless (no browser, no shared session) so they can safely
+  run with 4 parallel workers. Each test creates and disposes its own HttpClient.
+
+  Timeout: 30 000 ms per test – API calls are fast; a 30-second cap catches
+           hung connections without slowing down the suite.
+
+  Retry: 1 – retries once for transient HTTP errors (503, timeout, DNS blip).
+
+  To run only API tests:
+    dotnet test AutomationExercise.API.Tests --settings nunit.runsettings
+
+  To run only a specific category:
+    dotnet test AutomationExercise.API.Tests --filter "Category=Smoke" --settings nunit.runsettings
+-->
+<RunSettings>
+
+  <NUnit>
+    <!-- 4 workers: API tests are IO-bound, parallelism significantly reduces suite time -->
+    <NumberOfTestWorkers>4</NumberOfTestWorkers>
+
+    <RandomSeed>42</RandomSeed>
+
+    <!-- Per-test timeout in milliseconds -->
+    <DefaultTimeout>30000</DefaultTimeout>
+
+    <!-- Retry once for transient HTTP failures against the live API -->
+    <RetryCount>1</RetryCount>
+
+    <WorkDirectory>TestResults</WorkDirectory>
+  </NUnit>
+
+  <RunConfiguration>
+    <MaxCpuCount>4</MaxCpuCount>
+    <ResultsDirectory>TestResults</ResultsDirectory>
+    <TargetFramework>net9.0</TargetFramework>
+    <TreatNoTestsAsError>true</TreatNoTestsAsError>
+  </RunConfiguration>
+
+  <TestRunParameters>
+    <Parameter name="BASE_URL" value="https://automationexercise.com" />
+  </TestRunParameters>
+
+</RunSettings>

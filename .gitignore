@@ -1,0 +1,50 @@
+# ============================================================
+# AutomationExercise Test Suite – .gitignore
+# ============================================================
+
+# ----- Credentials (NEVER commit) --------------------------
+appsettings.local.json
+
+# ----- .NET build artifacts --------------------------------
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+.vs/
+.vscode/settings.json
+.vscode/.ropeproject
+
+# ----- Test results & screenshots -------------------------
+TestResults/
+[Tt]est[Rr]esults/
+*.trx
+*.xml
+!**/nunit.runsettings
+
+# ----- Playwright browser binaries ------------------------
+.playwright/
+playwright-report/
+test-results/
+
+# ----- NuGet packages ------------------------------------
+*.nupkg
+*.snupkg
+[Pp]ackages/
+!**/[Pp]ackages/repositories.config
+.nuget/
+
+# ----- Rider / JetBrains ---------------------------------
+.idea/
+*.sln.iml
+
+# ----- macOS ---------------------------------------------
+.DS_Store
+*.dylib
+
+# ----- Windows -------------------------------------------
+Thumbs.db
+desktop.ini
+
+# ----- Logs ----------------------------------------------
+*.log
+logs/

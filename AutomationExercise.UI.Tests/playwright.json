@@ -1,0 +1,16 @@
+{
+  "_note": "Playwright for .NET does not read this file at runtime. Configuration is in AutomationExercise.Core/appsettings.json (and appsettings.local.json for local overrides). This file documents the expected Playwright settings for reference.",
+  "baseURL": "https://automationexercise.com",
+  "timeout": 30000,
+  "navigationTimeout": 60000,
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "headless": true,
+  "channel": "chromium",
+  "screenshot": "only-on-failure",
+  "screenshotDirectory": "TestResults/Screenshots",
+  "retries": 1,
+  "workers": 2
+}
