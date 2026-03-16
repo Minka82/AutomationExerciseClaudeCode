@@ -11,10 +11,10 @@
   Retry: 1 – retries once for transient HTTP errors (503, timeout, DNS blip).
 
   To run only API tests:
-    dotnet test AutomationExercise.API.Tests --settings nunit.runsettings
+    dotnet test AutomationExercise.API.Tests -settings nunit.runsettings
 
   To run only a specific category:
-    dotnet test AutomationExercise.API.Tests --filter "Category=Smoke" --settings nunit.runsettings
+    dotnet test AutomationExercise.API.Tests -filter "Category=Smoke" -settings nunit.runsettings
 -->
 <RunSettings>
 
