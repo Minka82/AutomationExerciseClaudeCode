@@ -31,7 +31,7 @@ public static class ErrorMessages
     public static class Registration
     {
         // [ASSUMED] – shown when trying to register an email that already exists
-        public const string EmailAlreadyExists = "Email Address already exist!";
+        public const string EmailAlreadyExists = "Email already exists!";
 
         // [ASSUMED] – shown when a required field is left empty on the signup form
         public const string NameRequired     = "Please fill in this field.";
@@ -50,7 +50,7 @@ public static class ErrorMessages
     public static class Api
     {
         // [ASSUMED] – returned by POST /api/searchProduct when search_product is missing
-        public const string SearchProductParamMissing = "Bad request, POST method must have a search_product in body";
+        public const string SearchProductParamMissing = "Bad request, search_product parameter is missing in POST request.";
 
         // [ASSUMED] – returned when a DELETE / PUT is sent to a GET-only endpoint
         public const string MethodNotAllowed = "This request method is not supported.";
