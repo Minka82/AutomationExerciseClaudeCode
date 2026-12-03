@@ -17,7 +17,7 @@ public static class ErrorMessages
     // ── Login errors ─────────────────────────────────────────────────────────
     public static class Login
     {
-        // [ASSUMED] – shown when email or password is wrong
+        // [VERIFIED 2026-12-03] – shown when email or password is wrong
         public const string InvalidCredentials = "Your email or password is incorrect!";
 
         // [ASSUMED] – shown when the email field is submitted empty
@@ -30,8 +30,9 @@ public static class ErrorMessages
     // ── Registration errors ───────────────────────────────────────────────────
     public static class Registration
     {
-        // [ASSUMED] – shown when trying to register an email that already exists
-        public const string EmailAlreadyExists = "Email already exists!";
+        // [VERIFIED 2026-12-03] – shown when trying to register an email that already exists.
+        // Differs from the API text (ErrorMessages.Api.EmailAlreadyExists) – keep them apart.
+        public const string EmailAlreadyExists = "Email Address already exist!";
 
         // [ASSUMED] – shown when a required field is left empty on the signup form
         public const string NameRequired     = "Please fill in this field.";
@@ -55,8 +56,8 @@ public static class ErrorMessages
         // [ASSUMED] – returned when a DELETE / PUT is sent to a GET-only endpoint
         public const string MethodNotAllowed = "This request method is not supported.";
 
-        // [ASSUMED] – returned by POST /api/createAccount when email already exists
-        public const string EmailAlreadyExists = "Email already exist!";
+        // [VERIFIED 2026-12-03] – returned by POST /api/createAccount when email already exists
+        public const string EmailAlreadyExists = "Email already exists!";
 
         // [ASSUMED] – returned by GET /api/getUserDetailByEmail for an unknown email
         public const string UserNotFound = "Account not found with this email, try another email!";

@@ -30,7 +30,7 @@ Production-quality, browser-agnostic test automation for [automationexercise.com
 | Smoke Gate | ~15 tests, < 10 min |
 | Full Regression | 94 tests |
 | Browser | Chromium (headless in CI) |
-| Parallelism | 2 workers (UI) · 4 workers (API) |
+| Parallelism | 2 workers (UI) · 2 workers (API) |
 
 ### What is tested
 
@@ -54,7 +54,7 @@ AutomationExercise/
 │   │   ├── Base/                     # BaseTest · BaseApiTest · BasePage
 │   │   ├── Browser/                  # BrowserFactory · ContextFactory · PlaywrightExtensions
 │   │   ├── Logging/                  # TestLogger
-│   │   └── Retry/                    # RetryPolicy (Polly v8) · FlakySafeExecutor
+│   │   └── Retry/                    # RetryPolicy (Polly v8) · FlakySafeExecutor · TransientHttpRetryHandler
 │   ├── Models/
 │   │   ├── Domain/                   # User · Product (decoupled from HTTP)
 │   │   ├── Request/                  # CreateUserRequest · SearchProductRequest
@@ -86,7 +86,7 @@ AutomationExercise/
 ├── BUGS.md                           # [MAINT] / [BUG] / [ARCH] issue log
 ├── Directory.Build.props             # Central MSBuild: net9.0 · Nullable · TreatWarningsAsErrors
 ├── Directory.Packages.props          # Central Package Management – single source of NuGet versions
-└── global.json                       # Pins .NET SDK to 9.0.x
+└── global.json                       # Requires .NET SDK 10 (projects target net9.0)
 ```
 
 ### Key design decisions
@@ -106,7 +106,7 @@ AutomationExercise/
 
 | Tool | Version | Notes |
 |---|---|---|
-| .NET SDK | 9.0.x | `global.json` enforces this |
+| .NET SDK | 10.0.x | `global.json` requires SDK 10. Projects target net9.0, so the .NET 9 runtime is needed too |
 | PowerShell | 7+ | Required by Playwright's `playwright.ps1` install script |
 | Git | Any | — |
 

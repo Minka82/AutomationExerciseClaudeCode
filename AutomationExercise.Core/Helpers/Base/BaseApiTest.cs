@@ -10,7 +10,9 @@ namespace AutomationExercise.Helpers.Base;
 /// API tests do NOT use a browser – they must NOT inherit from BaseTest.
 ///
 /// Architecture rules enforced here:
-///   - HttpClient is created fresh per test class (not per test) for performance.
+///   - HttpClient is created per test in [SetUp] and disposed in [TearDown]. API test
+///     assemblies must set [assembly: FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+///     when tests of one class run in parallel, so tests do not share this instance.
 ///   - All API calls go through this client – never create ad-hoc HttpClient instances.
 ///   - Timeout is driven by ApiSettings – never hardcoded.
 /// </summary>
@@ -37,11 +39,7 @@ public abstract class BaseApiTest
     {
         Config = TestSettings.Load();
 
-        Http = new HttpClient
-        {
-            BaseAddress = new Uri(Config.Api.BaseUrl),
-            Timeout     = TimeSpan.FromSeconds(Config.Api.TimeoutSeconds)
-        };
+        Http = ApiHttpClientFactory.Create(Config.Api);
 
         // Standard headers expected by automationexercise.com API
         Http.DefaultRequestHeaders.Accept.Clear();

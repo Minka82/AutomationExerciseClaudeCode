@@ -12,11 +12,9 @@
   Retry: 1 – tests are retried once on failure against a live site.
          This does NOT hide bugs; a test that fails twice is reported as failed.
 
-  To run smoke tests only:
-    dotnet test AutomationExercise.UI.Tests --filter "Category=Smoke" --settings nunit.runsettings
-
-  To run full regression:
-    dotnet test AutomationExercise.UI.Tests --settings nunit.runsettings
+  Commands (smoke, regression, this file): see "Commands" in CLAUDE.md.
+  They are not repeated here: their double-dash options are not allowed inside
+  an XML comment and make dotnet test reject this whole file.
 
   To run headed (for local debugging) set Browser.Headless=false in appsettings.local.json.
 -->

@@ -58,15 +58,9 @@ public static class AuthHelper
             Path.GetTempPath(),
             $"auth_state_{Guid.NewGuid():N}.json");
 
-        // Step 1: Temporary context – used only for login, then discarded
-        var tempContext = await browser.NewContextAsync(new BrowserNewContextOptions
-        {
-            ViewportSize = new ViewportSize
-            {
-                Width  = browserSettings.Viewport.Width,
-                Height = browserSettings.Viewport.Height
-            }
-        });
+        // Step 1: Temporary context – used only for login, then discarded.
+        // ContextFactory blocks the cookie consent dialog that would cover the login button.
+        var tempContext = await ContextFactory.CreateAsync(browser, browserSettings);
 
         try
         {

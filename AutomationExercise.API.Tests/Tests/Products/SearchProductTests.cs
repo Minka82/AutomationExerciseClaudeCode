@@ -39,22 +39,26 @@ public sealed class SearchProductTests : BaseApiTest
             because: $"searching for '{TestConstants.Products.SearchTermWithResults}' must return at least one matching product");
     }
 
-    /// <summary>All results must contain the search term in their name (case-insensitive).</summary>
+    /// <summary>
+    /// All results must contain the search term in their name or their category name
+    /// (case-insensitive). The site searches both: for "top" it also returns
+    /// "Little Girls Mr. Panda Shirt" from the category "Tops &amp; Shirts" [VERIFIED 2026-12-03].
+    /// </summary>
     [Test]
     [Regression]
-    [Description("Every product returned by searchProduct must have a name containing the search term.")]
-    public async Task SearchProduct_WithValidTerm_AllResultsContainTermInName()
+    [Description("Every product returned by searchProduct must contain the search term in its name or category.")]
+    public async Task SearchProduct_WithValidTerm_AllResultsContainTermInNameOrCategory()
     {
-        var response = await ProductApi.SearchProductsAsync(TestConstants.Products.SearchTermWithResults);
+        var term     = TestConstants.Products.SearchTermWithResults;
+        var response = await ProductApi.SearchProductsAsync(term);
 
         response.Products.Should().NotBeEmpty(
-            because: "the search must return at least one product to verify name matching");
+            because: "the search must return at least one product to verify term matching");
 
         response.Products.Should().AllSatisfy(p =>
-            p.Name.Should().ContainEquivalentOf(
-                TestConstants.Products.SearchTermWithResults,
-                because: $"every search result for '{TestConstants.Products.SearchTermWithResults}' " +
-                         $"must have a product name that contains the search term"));
+            $"{p.Name} | {p.Category?.Category}".Should().ContainEquivalentOf(
+                term,
+                because: $"search result '{p.Name}' must contain '{term}' in its name or its category name"));
     }
 
     /// <summary>Search result products must have the same fields as the full product list.</summary>

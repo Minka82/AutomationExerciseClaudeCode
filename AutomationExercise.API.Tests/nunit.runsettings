@@ -2,30 +2,32 @@
 <!--
   nunit.runsettings – AutomationExercise.API.Tests
   ===================================================
-  API tests are stateless (no browser, no shared session) so they can safely
-  run with 4 parallel workers. Each test creates and disposes its own HttpClient.
+  API tests are stateless (no browser, no shared session) and run with
+  2 parallel workers. Each test gets its own instance of the test class
+  (InstancePerTestCase in Fixtures/ApiTestFixture.cs), so its own HttpClient.
 
-  Timeout: 30 000 ms per test – API calls are fast; a 30-second cap catches
-           hung connections without slowing down the suite.
+  Timeout: 180 000 ms per test – a safety net for a hung test, not the HTTP limit.
+           Each HTTP call is capped by Api:TimeoutSeconds (60 s, appsettings.json),
+           so a slow call fails first with its own error and endpoint.
+           Keep this value above Api:TimeoutSeconds × the API calls in one test.
 
-  Retry: 1 – retries once for transient HTTP errors (503, timeout, DNS blip).
+  Retry: transient HTTP errors are retried in code by TransientHttpRetryHandler
+         (Api:RetryCount in appsettings.json). Each retry shows as [RETRY] in the output.
 
-  To run only API tests:
-    dotnet test AutomationExercise.API.Tests -settings nunit.runsettings
-
-  To run only a specific category:
-    dotnet test AutomationExercise.API.Tests -filter "Category=Smoke" -settings nunit.runsettings
+  Commands (smoke, regression, this file): see "Commands" in CLAUDE.md.
+  They are not repeated here: their double-dash options are not allowed inside
+  an XML comment and make dotnet test reject this whole file.
 -->
 <RunSettings>
 
   <NUnit>
-    <!-- 4 workers: API tests are IO-bound, parallelism significantly reduces suite time -->
-    <NumberOfTestWorkers>4</NumberOfTestWorkers>
+    <!-- 2 workers: API tests are IO-bound and run in parallel -->
+    <NumberOfTestWorkers>2</NumberOfTestWorkers>
 
     <RandomSeed>42</RandomSeed>
 
-    <!-- Per-test timeout in milliseconds -->
-    <DefaultTimeout>30000</DefaultTimeout>
+    <!-- Per-test timeout in ms: safety net above the 60 s HTTP timeout (see header) -->
+    <DefaultTimeout>180000</DefaultTimeout>
 
     <!-- Retry once for transient HTTP failures against the live API -->
     <RetryCount>1</RetryCount>
@@ -34,7 +36,7 @@
   </NUnit>
 
   <RunConfiguration>
-    <MaxCpuCount>4</MaxCpuCount>
+    <MaxCpuCount>2</MaxCpuCount>
     <ResultsDirectory>TestResults</ResultsDirectory>
     <TargetFramework>net9.0</TargetFramework>
     <TreatNoTestsAsError>true</TreatNoTestsAsError>

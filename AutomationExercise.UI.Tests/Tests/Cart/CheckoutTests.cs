@@ -96,11 +96,7 @@ public sealed class CheckoutAuthenticatedTests : BaseTest
     {
         var config = TestSettings.Load();
 
-        _classHttpClient = new HttpClient
-        {
-            BaseAddress = new Uri(config.Api.BaseUrl),
-            Timeout     = TimeSpan.FromSeconds(config.Api.TimeoutSeconds)
-        };
+        _classHttpClient = ApiHttpClientFactory.Create(config.Api);
         _classApiHelper = new AccountApiHelper(_classHttpClient);
 
         _sharedUser = new UserBuilder().Build();

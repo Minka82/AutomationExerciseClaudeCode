@@ -7,6 +7,11 @@
     Package versions come from Directory.Packages.props (CPM).
   -->
 
+  <!-- Required so vstest can load this assembly during test discovery (Bogus net6.0 target) -->
+  <PropertyGroup>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
   <!-- Copy config files to output so tests can read them at runtime -->
   <ItemGroup Label="Configuration Files">
     <None Update="appsettings.json">

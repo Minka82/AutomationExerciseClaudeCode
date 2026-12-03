@@ -2,8 +2,13 @@ using NUnit.Framework;
 
 // ── Assembly-level parallelism configuration ──────────────────────────────────
 // ParallelScope.All = test methods within a class also run in parallel.
-// Safe for API tests because they are stateless (no shared browser/context).
+// InstancePerTestCase = every test gets its own instance of the test class, so its own
+// HttpClient (BaseApiTest.Http) and its own fields (_testUser, _response, …).
+// Without it, tests of one class share one instance: a test that finishes disposes the
+// HttpClient another test is still using (ObjectDisposedException / TaskCanceledException)
+// and tests overwrite each other's fields. Keep both attributes together.
 [assembly: Parallelizable(ParallelScope.All)]
+[assembly: FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 [assembly: LevelOfParallelism(4)]
 
 namespace AutomationExercise.API.Tests.Fixtures;

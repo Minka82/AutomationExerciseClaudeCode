@@ -25,6 +25,10 @@ public static class TestConstants
         public const string ContactUs   = "/contact_us";
         public const string Account     = "/account";
         public const string DeleteAccount = "/delete_account";
+
+        // [VERIFIED 2026-12-03] – host of Google's cookie consent dialog, loaded by
+        // adsbygoogle.js for EU visitors. Blocked in every test browser context (ContextFactory).
+        public const string ConsentDialogHost = "fundingchoicesmessages.google.com";
     }
 
     // ── Products ──────────────────────────────────────────────────────────────
@@ -43,7 +47,8 @@ public static class TestConstants
         // [ASSUMED] Minimum number of products expected on the listing page
         public const int MinimumProductCount = 10;
 
-        // [ASSUMED] A search term guaranteed to return at least one result
+        // [VERIFIED 2026-12-03] A search term guaranteed to return at least one result
+        // (14 results; the site matches the term in the product name or the category name)
         public const string SearchTermWithResults    = "top";
 
         // A search term guaranteed to return zero results (unlikely to match any product)

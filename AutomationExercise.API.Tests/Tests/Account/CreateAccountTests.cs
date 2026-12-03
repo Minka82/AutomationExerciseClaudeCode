@@ -14,7 +14,7 @@ namespace AutomationExercise.API.Tests.Tests.Account;
 /// Specification:
 ///   - Method: POST with form-encoded body (all user fields)
 ///   - Happy path: new unique user → responseCode 201, message "User created!"
-///   - Duplicate email → responseCode 400, message "Email already exist!"
+///   - Duplicate email → responseCode 400, message "Email already exists!"
 ///   - After creation the user must be retrievable via GET /api/getUserDetailByEmail.
 ///
 /// Each test that creates an account registers it for deletion in TearDown
@@ -184,6 +184,6 @@ public sealed class CreateAccountTests : BaseApiTest
 
         response.Message.Should().ContainEquivalentOf(
             ErrorMessages.Api.EmailAlreadyExists,
-            because: "the duplicate-email error response must contain the documented 'Email already exist!' message");
+            because: $"the duplicate-email error response must contain the documented '{ErrorMessages.Api.EmailAlreadyExists}' message");
     }
 }

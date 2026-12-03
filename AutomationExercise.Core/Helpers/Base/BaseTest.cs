@@ -165,11 +165,7 @@ public abstract class BaseTest
     {
         if (_accountsToCleanup.Count == 0) return;
 
-        using var cleanupClient = new HttpClient
-        {
-            BaseAddress = new Uri(Config.Api.BaseUrl),
-            Timeout     = TimeSpan.FromSeconds(Config.Api.TimeoutSeconds)
-        };
+        using var cleanupClient = ApiHttpClientFactory.Create(Config.Api);
 
         var helper = new AccountApiHelper(cleanupClient);
 

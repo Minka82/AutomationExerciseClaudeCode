@@ -27,8 +27,9 @@ public sealed class LoginPage : BasePage
     private const string LoginSubmitBtn     = "[data-qa='login-button']";
 
     // Login error message (shown for wrong credentials)
-    // [ASSUMED]
-    private const string LoginErrorMsg      = "[data-qa='login-error']";
+    // [VERIFIED 2026-12-03] – the site renders <p style="color: red;"> inside the form,
+    // with no data-qa, id or ARIA label, so an attribute selector is the best available.
+    private const string LoginErrorMsg      = "form[action='/login'] p[style*='color: red']";
 
     // ── Signup form selectors ─────────────────────────────────────────────────
     // [ASSUMED] – verify all data-qa attributes in Step 0. See BUGS.md MAINT-014.
@@ -38,8 +39,8 @@ public sealed class LoginPage : BasePage
     private const string SignupSubmitBtn    = "[data-qa='signup-button']";
 
     // Signup error message (shown for duplicate email)
-    // [ASSUMED]
-    private const string SignupErrorMsg     = "[data-qa='signup-error']";
+    // [VERIFIED 2026-12-03] – same markup as the login error: <p style="color: red;"> in the form.
+    private const string SignupErrorMsg     = "form[action='/signup'] p[style*='color: red']";
 
     // ── Constructor ───────────────────────────────────────────────────────────
 

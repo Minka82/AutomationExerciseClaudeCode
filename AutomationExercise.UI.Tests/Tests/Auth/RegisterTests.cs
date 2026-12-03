@@ -48,11 +48,7 @@ public sealed class RegisterTests : BaseTest
         // Load config independently – BaseTest.Config is not yet available here.
         var config = TestSettings.Load();
 
-        _classHttpClient = new HttpClient
-        {
-            BaseAddress = new Uri(config.Api.BaseUrl),
-            Timeout     = TimeSpan.FromSeconds(config.Api.TimeoutSeconds)
-        };
+        _classHttpClient = ApiHttpClientFactory.Create(config.Api);
         _classApiHelper = new AccountApiHelper(_classHttpClient);
 
         // Create a real, persistent user to use in the duplicate-email test.
